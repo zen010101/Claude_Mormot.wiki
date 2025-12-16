@@ -507,8 +507,8 @@ K'⊕ipad   K'⊕opad │
 | 1    | Key preprocessing           | Hash if too long, pad with 0x00 to block size      |
 | 2    | Generate inner_key          | `K' XOR ipad` (ipad = 0x363636...)                 |
 | 3    | Generate outer_key          | `K' XOR opad` (opad = 0x5C5C5C...)                 |
-| 4    | Inner hash                  | `H(inner_key || Message)`                          |
-| 5    | Outer hash                  | `H(outer_key || inner result)`                     |
+| 4    | Inner hash                  | `H(inner_key \|\| Message)`                          |
+| 5    | Outer hash                  | `H(outer_key \|\| inner result)`                     |
 
 ### A.4 Is HMAC Reversible?
 
