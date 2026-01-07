@@ -1,4 +1,4 @@
-# Chapter 12: Complete API Reference
+# Chapter 11: Complete API Reference
 
 ## Overview
 
@@ -801,14 +801,14 @@ json := dict.ToJson(jsonUnquotedPropName);
 
 ## Navigation
 
-- **Previous**: [Chapter 11: Memory Management](JSON-11-Memory-Management)
-- **Next**: [Chapter 13: Practical Examples](JSON-13-Examples)
+- **Previous**: [Chapter 10: Memory Management](JSON-10-Memory-Management)
+- **Next**: [Chapter 12: Practical Examples](JSON-12-Examples)
 - **Contents**: [Table of Contents](JSON-Processing-Guide)
 
 ---
 
 **Document Information**
-- **Chapter**: 12 of 15
+- **Chapter**: 11 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`

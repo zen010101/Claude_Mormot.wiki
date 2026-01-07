@@ -876,13 +876,13 @@ list := DocList(jsonString);
 ## Navigation
 
 - **Previous**: [Chapter 8: JSON Serialization](JSON-08-Serialization)
-- **Next**: [Chapter 10: Performance Optimization](JSON-10-Performance)
+- **Next**: [Chapter 10: Memory Management](JSON-10-Memory-Management)
 - **Contents**: [Table of Contents](JSON-Processing-Guide)
 
 ---
 
 **Document Information**
-- **Chapter**: 9 of 15
+- **Chapter**: 9 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`

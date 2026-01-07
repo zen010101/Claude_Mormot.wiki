@@ -108,17 +108,61 @@ City: NYC
 - Compiler catches type errors at compile time
 - Always prefer typed accessors when you know the data type
 
-### Get Methods with Defaults
+### Get Methods - Safe Value Retrieval
 
-Safe value retrieval with fallback values:
+The `Get()` methods provide **safe access** by returning a **boolean** indicating success. This is the recommended pattern when you need to check existence and retrieve value in one operation:
+
+**Available Get() Overloads (all return boolean):**
+```pascal
+function Get(const key: RawUtf8; var value: variant): boolean;
+function Get(const key: RawUtf8; var value: RawUtf8): boolean;
+function Get(const key: RawUtf8; var value: string): boolean;
+function Get(const key: RawUtf8; var value: boolean): boolean;
+function Get(const key: RawUtf8; var value: integer): boolean;
+function Get(const key: RawUtf8; var value: Int64): boolean;
+function Get(const key: RawUtf8; var value: double): boolean;
+function Get(const key: RawUtf8; var value: currency): boolean;
+function Get(const key: RawUtf8; var value: IDocList): boolean;
+function Get(const key: RawUtf8; var value: IDocDict): boolean;
+function Get(const key: RawUtf8; var value: PDocVariantData): boolean;
+```
+
+**Return Value:**
+- `true`: Key exists AND value was successfully retrieved
+- `false`: Key not found OR value is null
+
+**Example - Safe Access Pattern:**
+```pascal
+var
+  dict: IDocDict;
+  name: RawUtf8;
+  age: Int64;
+  nested: IDocDict;
+begin
+  dict := DocDict('{"name":"John","nested":{"id":1}}');
+
+  // ✅ RECOMMENDED: Get() returns boolean for safe check
+  if dict.Get('name', name) then
+    WriteLn('Name: ', name)   // Name: John
+  else
+    WriteLn('Name not found');
+
+  if dict.Get('age', age) then
+    WriteLn('Age: ', age)
+  else
+    WriteLn('Age not provided');  // This branch executes
+
+  // ✅ Safe nested object access
+  if dict.Get('nested', nested) then
+    WriteLn('Nested ID: ', nested.I['id']);  // Nested ID: 1
+end;
+```
+
+### GetDef - Get with Default Value
+
+For simpler cases where you just want a fallback value:
 
 ```pascal
-function Get(const key: RawUtf8; const default: variant): variant; overload;
-function Get(const key: RawUtf8; var value: variant): boolean; overload;
-function Get(const key: RawUtf8; var value: Int64): boolean; overload;
-function Get(const key: RawUtf8; var value: double): boolean; overload;
-function Get(const key: RawUtf8; var value: boolean): boolean; overload;
-
 function GetDef(const key: RawUtf8; const default: variant): variant;
 ```
 
@@ -128,23 +172,24 @@ var
   config: IDocDict;
   host: RawUtf8;
   port: integer;
-  debug: boolean;
   timeout: double;
 begin
-  config := DocDict('{"host":"localhost","debug":true}');
+  config := DocDict('{"host":"localhost"}');
 
-  // Get with default values
-  host := config.Get('host', 'default-host');
-  port := config.GetDef('port', 8080);            // Missing, use default
-  debug := config.GetDef('debug', false);
-  timeout := config.GetDef('timeout', 30.0);      // Missing, use default
-
-  WriteLn('Host: ', host);      // localhost
-  WriteLn('Port: ', port);      // 8080 (default)
-  WriteLn('Debug: ', debug);    // true
-  WriteLn('Timeout: ', timeout:0:1, 's');  // 30.0s (default)
+  // GetDef returns default if key missing
+  host := config.Get('host', 'default-host');     // localhost
+  port := config.GetDef('port', 8080);            // 8080 (default)
+  timeout := config.GetDef('timeout', 30.0);      // 30.0 (default)
 end;
 ```
+
+**When to Use Which:**
+| Pattern | Use When |
+|---------|----------|
+| `Get(key, var)` | Need to know if key exists AND get typed value |
+| `GetDef(key, default)` | Just need value with fallback |
+| `Exists(key)` | Only checking existence |
+| `.I[]`, `.U[]`, etc. | Know key exists, want direct typed access |
 
 ### Exists - Check Key Presence
 
@@ -938,7 +983,7 @@ server.U['host'] := 'localhost';
 ---
 
 **Document Information**
-- **Chapter**: 5 of 15
+- **Chapter**: 5 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`

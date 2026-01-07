@@ -1,4 +1,4 @@
-# Chapter 13: Practical Examples
+# Chapter 12: Practical Examples
 
 ## Overview
 
@@ -455,11 +455,12 @@ var
   products: IDocList;
   batchResult: TBatchInsertResult;
 begin
+  // Using native nested syntax with '{' '}' delimiters
   products := DocList([
-    DocDict(['name', 'Product A', 'price', 99.99, 'inStock', true]),
-    DocDict(['name', '', 'price', 50.00, 'inStock', true]),  // Error: empty name
-    DocDict(['name', 'Product C', 'price', -10.00, 'inStock', false]),  // Error: negative price
-    DocDict(['name', 'Product D', 'price', 150.00, 'inStock', true])
+    '{', 'name', 'Product A', 'price', 99.99, 'inStock', true, '}',
+    '{', 'name', '', 'price', 50.00, 'inStock', true, '}',           // Error: empty name
+    '{', 'name', 'Product C', 'price', -10.00, 'inStock', false, '}', // Error: negative price
+    '{', 'name', 'Product D', 'price', 150.00, 'inStock', true, '}'
   ]);
 
   batchResult := BatchInsertProducts(orm, products);
@@ -1479,14 +1480,14 @@ name := dict['name'];
 
 ## Navigation
 
-- **Previous**: [Chapter 12: API Reference](JSON-12-API-Reference)
-- **Next**: [Chapter 14: FAQ](JSON-14-FAQ)
+- **Previous**: [Chapter 11: API Reference](JSON-11-API-Reference)
+- **Next**: [Chapter 13: FAQ](JSON-13-FAQ)
 - **Contents**: [Table of Contents](JSON-Processing-Guide)
 
 ---
 
 **Document Information**
-- **Chapter**: 13 of 15
+- **Chapter**: 12 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`, `mormot.orm.core`

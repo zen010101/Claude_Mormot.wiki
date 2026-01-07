@@ -70,15 +70,7 @@
    - Complete Behavior Comparison Table
    - Exception Scenarios
 
-10. **[Performance Optimization](JSON-10-Performance)**
-    - Creation Performance (Fast vs Default models)
-    - Access Performance (typed accessors, O(log n) lookup)
-    - ORM Integration Performance (jsonfromresults benefits)
-    - Memory Optimization
-    - Performance Test Data
-    - Best Practices Checklist
-
-11. **[Memory Management](JSON-11-Memory-Management)**
+10. **[Memory Management](JSON-10-Memory-Management)**
     - Interface Reference Counting
     - Weak References vs Deep Copies
     - Objects Iterator Weak References
@@ -88,7 +80,7 @@
 
 ### Reference & Examples
 
-12. **[Complete API Reference](JSON-12-API-Reference)**
+11. **[Complete API Reference](JSON-11-API-Reference)**
     - IDocAny Interface
     - IDocList Interface (properties & methods)
     - IDocDict Interface (properties & methods)
@@ -96,13 +88,13 @@
     - Enumerator Types
     - TDocVariantModel Constants
 
-13. **[Practical Examples](JSON-13-Examples)**
+12. **[Practical Examples](JSON-12-Examples)**
     - Basic Operations (parse, build, transform)
     - ORM Integration Examples (queries, batch processing, reports)
     - Advanced Applications (export, merge, nested structures)
     - Error Handling Examples
 
-14. **[FAQ](JSON-14-FAQ)**
+13. **[FAQ](JSON-13-FAQ)**
     - IDocList vs TDocVariant - Which to Choose?
     - When to Use IDocDicts?
     - Why Prefer DocListFromResults?
@@ -112,7 +104,7 @@
 
 ### Appendix
 
-15. **[Appendix](JSON-15-Appendix)**
+14. **[Appendix](JSON-14-Appendix)**
     - Complete Type Definitions
     - Method Signature Quick Reference
     - Performance Testing Methodology
@@ -129,14 +121,13 @@
 - **Filter Data** → [IDocList Guide - Filtering](JSON-04-IDocList-Guide.md#searching--filtering)
 - **ORM Results** → [ORM Integration](JSON-07-ORM-Integration)
 - **Export JSON** → [JSON Serialization](JSON-08-Serialization)
-- **Performance Issues** → [Performance Optimization](JSON-10-Performance)
-- **Memory Leaks** → [Memory Management](JSON-11-Memory-Management)
+- **Memory Leaks** → [Memory Management](JSON-10-Memory-Management)
 
 ### By Experience Level
 
 - **Beginner** → Start with [Overview](JSON-01-Overview) → [Creating Instances](JSON-03-Creating-Instances)
 - **Intermediate** → [IDocList Guide](JSON-04-IDocList-Guide) + [IDocDict Guide](JSON-05-IDocDict-Guide)
-- **Advanced** → [ORM Integration](JSON-07-ORM-Integration) + [Performance](JSON-10-Performance)
+- **Advanced** → [ORM Integration](JSON-07-ORM-Integration) + [Memory Management](JSON-10-Memory-Management)
 
 ---
 

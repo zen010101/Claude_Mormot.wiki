@@ -566,9 +566,9 @@ end;
 |-----------|----------|---------------------|-------------------|
 | Element access by index | O(1) | - | - |
 | Key lookup | - | O(n) | O(log n) |
-| Append/Add | O(1) amortized | O(1) | O(n) |
-| Insert | O(n) | O(1) | O(n) |
-| Delete | O(n) | O(n) | O(n) |
+| Append/Add | O(1) amortized | O(1) | O(log n) |
+| Insert | O(n) | O(1) | O(log n) |
+| Delete | O(n) | O(n) | O(log n) |
 | Iteration | O(n) | O(n) | O(n) |
 | Filter | O(n) | - | - |
 | Sort | O(n log n) | - | O(n log n) |
@@ -587,7 +587,7 @@ end;
 ---
 
 **Document Information**
-- **Chapter**: 2 of 15
+- **Chapter**: 2 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`, `mormot.core.json`

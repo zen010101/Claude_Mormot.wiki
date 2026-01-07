@@ -287,6 +287,53 @@ begin
 end;
 ```
 
+3. **Native nested syntax with delimiters:**
+
+mORMot supports a concise syntax for creating nested structures using `'{'...'}'` for objects and `'['...']'` for arrays:
+
+```pascal
+var
+  dict: IDocDict;
+begin
+  // Native nested object syntax
+  dict := DocDict([
+    'name', 'John',
+    'address', '{',             // Start nested object
+      'city', 'Paris',
+      'zip', '75001',
+    '}',                        // End nested object
+    'tags', '[',                // Start nested array
+      'developer',
+      'pascal',
+    ']'                         // End nested array
+  ]);
+
+  WriteLn(dict.Json);
+  // {"name":"John","address":{"city":"Paris","zip":"75001"},"tags":["developer","pascal"]}
+end;
+```
+
+**Comparison - Native vs Function Call:**
+```pascal
+// Method 1: Native delimiter syntax (concise)
+dict := DocDict([
+  'user', '{',
+    'name', 'Alice',
+    'roles', '[', 'admin', 'user', ']',
+  '}'
+]);
+
+// Method 2: Function call syntax (explicit)
+dict := DocDict([
+  'user', DocDict([
+    'name', 'Alice',
+    'roles', DocList(['admin', 'user']).AsVariant
+  ]).AsVariant
+]);
+
+// Both produce: {"user":{"name":"Alice","roles":["admin","user"]}}
+```
+
 **Error Handling:**
 ```pascal
 // Invalid JSON - returns empty dict
@@ -800,7 +847,7 @@ prices := DocList(priceJson, mFastFloat);
 ---
 
 **Document Information**
-- **Chapter**: 3 of 15
+- **Chapter**: 3 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`

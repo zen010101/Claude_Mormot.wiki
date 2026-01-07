@@ -58,8 +58,9 @@ function ToJson(format: TTextWriterJsonFormat = jsonCompact): RawUtf8;
 | Format | Description | Use Case |
 |--------|-------------|----------|
 | `jsonCompact` | No whitespace (same as `.Json`) | Network, storage |
-| `jsonHumanReadable` | Indented, line breaks | Debugging, logs |
+| `jsonHumanReadable` | Indented, line breaks | Debugging, display |
 | `jsonUnquotedPropName` | Unquoted property names | MongoDB, non-strict JSON |
+| `jsonUnquotedPropNameCompact` | Unquoted names, single line | Log files (grep-friendly) |
 | `jsonHumanReadableWriteOnlyObject` | Indented objects only | Mixed formatting |
 
 **Example - Human Readable:**
@@ -107,24 +108,25 @@ end;
 
 ### Nested Structures
 
-Both `.Json` and `.ToJson()` handle nested structures correctly:
+Both `.Json` and `.ToJson()` handle nested structures correctly. Use the native `'{' '}' '[' ']'` delimiter syntax for concise creation:
 
 ```pascal
 var
   list: IDocList;
   user: IDocDict;
 begin
+  // Native nested syntax (recommended)
   user := DocDict([
     'id', 1,
     'name', 'Alice',
-    'tags', DocList(['admin', 'active']).AsVariant,
-    'settings', DocDict([
+    'tags', '[', 'admin', 'active', ']',
+    'settings', '{',
       'theme', 'dark',
-      'notifications', true
-    ]).AsVariant
+      'notifications', true,
+    '}'
   ]);
 
-  list := DocList([user.AsVariant]);
+  list := DocList(['{', 'user', user.AsVariant, '}']);
 
   WriteLn(list.ToJson(jsonHumanReadable));
 end;
@@ -327,7 +329,7 @@ begin
 |----------|--------|-----|
 | **API Response** | `jsonCompact` | Minimize bandwidth |
 | **File Storage** | `jsonCompact` | Minimize disk space |
-| **Log Files** | `jsonHumanReadable` | Easy debugging |
+| **Log Files** | `jsonUnquotedPropNameCompact` | One line per entry, grep-friendly |
 | **Config Files** | `jsonHumanReadable` | Human editing |
 | **MongoDB** | `jsonUnquotedPropName` | MongoDB compatibility |
 | **Debug Output** | `jsonHumanReadable` | Readability |
@@ -388,6 +390,14 @@ type
 - mORMot's RTTI system expects packed layout
 
 ### RTTI Registration
+
+> **Note**: Delphi 2010+ has **enhanced RTTI** that enables basic JSON serialization without explicit registration. For FPC, enhanced RTTI is only available in Trunk versions with `{$MODESWITCH ADVANCEDRECORDS}` and `{$RTTI EXPLICIT}` directives.
+>
+> `Rtti.RegisterType` is required for:
+> - FPC stable versions (no enhanced RTTI)
+> - Older Delphi versions (pre-2010)
+> - Text-based field configuration (custom field names, attributes)
+> - Complex serialization customization
 
 Register record types at program startup using `Rtti.RegisterType`:
 
@@ -706,8 +716,8 @@ begin
     'data', data.AsVariant
   ]);
 
-  // Human-readable for log files
-  json := logEntry.ToJson(jsonHumanReadable);
+  // Single-line compact format for log files (grep-friendly)
+  json := logEntry.ToJson(jsonUnquotedPropNameCompact);
 
   // Append to log file
   FileFromString(json + #13#10, 'events.log', true);
@@ -874,7 +884,7 @@ SendToClient3(list.Json);
 ---
 
 **Document Information**
-- **Chapter**: 8 of 15
+- **Chapter**: 8 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`, `mormot.core.rtti`, `mormot.core.json`

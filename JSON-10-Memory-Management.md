@@ -1,4 +1,4 @@
-# Chapter 11: Memory Management
+# Chapter 10: Memory Management
 
 ## Overview
 
@@ -850,14 +850,14 @@ end;
 
 ## Navigation
 
-- **Previous**: [Chapter 10: Performance Optimization](JSON-10-Performance)
-- **Next**: [Chapter 12: API Reference](JSON-12-API-Reference)
+- **Previous**: [Chapter 9: Error Handling](JSON-09-Error-Handling)
+- **Next**: [Chapter 11: API Reference](JSON-11-API-Reference)
 - **Contents**: [Table of Contents](JSON-Processing-Guide)
 
 ---
 
 **Document Information**
-- **Chapter**: 11 of 15
+- **Chapter**: 10 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`

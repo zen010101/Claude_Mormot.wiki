@@ -311,7 +311,7 @@ end;
 ```pascal
 var
   records: IDocDicts;
-  record: IDocDict;
+  rec: IDocDict;
   processed: IDocList;
 begin
   // Parse array of objects from ORM
@@ -319,14 +319,14 @@ begin
 
   // Process each record
   processed := DocList;
-  for record in records do
+  for rec in records do
   begin
-    if record.B['needsUpdate'] then
+    if rec.B['needsUpdate'] then
     begin
-      record := record.Copy;  // Independent copy
-      record.U['status'] := 'processed';
-      record.F['processedAt'] := NowUtc;
-      processed.AppendDoc(record);
+      rec := rec.Copy;  // Independent copy
+      rec.U['status'] := 'processed';
+      rec.F['processedAt'] := NowUtc;
+      processed.AppendDoc(rec);
     end;
   end;
 
@@ -454,7 +454,7 @@ Exported JSON:
 ---
 
 **Document Information**
-- **Chapter**: 1 of 15
+- **Chapter**: 1 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`

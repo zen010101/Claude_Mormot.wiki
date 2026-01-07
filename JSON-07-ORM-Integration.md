@@ -695,7 +695,7 @@ end;
 ---
 
 **Document Information**
-- **Chapter**: 7 of 15
+- **Chapter**: 7 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`, `mormot.orm.core`

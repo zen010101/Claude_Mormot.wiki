@@ -487,7 +487,7 @@ end;
 function FilterActiveRecords(const jsonData: RawUtf8): IDocList;
 var
   allRecords: IDocDicts;
-  record: IDocDict;
+  rec: IDocDict;
   activeRecords: IDocList;
 begin
   // Load all records
@@ -495,10 +495,10 @@ begin
 
   // Filter active records with price < 100
   activeRecords := DocList;
-  for record in allRecords do
+  for rec in allRecords do
   begin
-    if record.B['active'] and (record.I['price'] < 100) then
-      activeRecords.AppendDoc(record.Copy);  // Copy!
+    if rec.B['active'] and (rec.I['price'] < 100) then
+      activeRecords.AppendDoc(rec.Copy);  // Copy!
   end;
 
   WriteLn('Active records: ', activeRecords.Len);
@@ -873,7 +873,7 @@ for dict in dicts do
 ---
 
 **Document Information**
-- **Chapter**: 6 of 15
+- **Chapter**: 6 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Related Units**: `mormot.core.variants`

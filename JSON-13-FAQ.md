@@ -1,4 +1,4 @@
-# Chapter 14: Frequently Asked Questions (FAQ)
+# Chapter 13: Frequently Asked Questions (FAQ)
 
 ## Overview
 
@@ -1094,8 +1094,11 @@ if config.Len > 100 then
 // ✅ Compact for APIs
 response := data.Json;
 
-// ✅ Formatted for debug
-LogDebug(data.ToJson(jsonHumanReadable));
+// ✅ Formatted for interactive debug display
+WriteLn(data.ToJson(jsonHumanReadable));
+
+// ✅ Single-line for log files (grep-friendly)
+LogToFile(data.ToJson(jsonUnquotedPropNameCompact));
 ```
 
 **8. Check for nil nested objects:**
@@ -1131,14 +1134,14 @@ WriteLn('Elapsed: ', elapsed, 'ms');
 
 ## Navigation
 
-- **Previous**: [Chapter 13: Practical Examples](JSON-13-Examples)
-- **Next**: [Chapter 15: Appendix](JSON-15-Appendix)
+- **Previous**: [Chapter 12: Practical Examples](JSON-12-Examples)
+- **Next**: [Chapter 14: Appendix](JSON-14-Appendix)
 - **Contents**: [Table of Contents](JSON-Processing-Guide)
 
 ---
 
 **Document Information**
-- **Chapter**: 14 of 15
+- **Chapter**: 13 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Questions Answered**: 15 common developer questions

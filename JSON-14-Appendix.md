@@ -1,4 +1,4 @@
-# Chapter 15: Appendix
+# Chapter 14: Appendix
 
 ## Overview
 
@@ -745,18 +745,18 @@ This wiki is maintained as part of the mORMot 2 project.
 
 ## Navigation
 
-- **Previous**: [Chapter 14: FAQ](JSON-14-FAQ)
+- **Previous**: [Chapter 13: FAQ](JSON-13-FAQ)
 - **Contents**: [Table of Contents](JSON-Processing-Guide)
 - **Start**: [Chapter 1: Overview](JSON-01-Overview)
 
 ---
 
 **Document Information**
-- **Chapter**: 15 of 15 (Final)
+- **Chapter**: 14 of 14 (Final)
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
 - **Document Version**: 1.0
-- **Total Pages**: 15 chapters
+- **Total Pages**: 14 chapters
 - **Word Count**: ~50,000 words
 - **Code Examples**: 100+
 
