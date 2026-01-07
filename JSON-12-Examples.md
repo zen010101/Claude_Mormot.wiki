@@ -127,8 +127,8 @@ var
   response: RawUtf8;
 begin
   users := DocList([
-    DocDict(['id', 1, 'name', 'Alice']),
-    DocDict(['id', 2, 'name', 'Bob'])
+    DocDict(['id', 1, 'name', 'Alice']).AsVariant,
+    DocDict(['id', 2, 'name', 'Bob']).AsVariant
   ]);
 
   response := BuildApiResponse(true, users.AsVariant);
@@ -143,6 +143,10 @@ begin
   // {"success":false,"statusCode":404,"timestamp":"2025-12-24T10:30:00Z","error":"User not found"}
 end;
 ```
+
+> **Note:** This example uses `IDocDict` which is suitable for general application code.
+> For **SOA interface-based services**, prefer `RawJson` with `JsonEncode()` for better performance.
+> See [FAQ Q16](JSON-13-FAQ#q16-should-i-use-idocdictidoclist-in-soa-service-methods) for details.
 
 ### Example 3: Transform Data Structure
 
@@ -192,9 +196,9 @@ var
   summary: IDocDict;
 begin
   orders := DocList([
-    DocDict(['id', 1, 'amount', 100.00, 'status', 'completed']),
-    DocDict(['id', 2, 'amount', 150.00, 'status', 'completed']),
-    DocDict(['id', 3, 'amount', 200.00, 'status', 'pending'])
+    DocDict(['id', 1, 'amount', 100.00, 'status', 'completed']).AsVariant,
+    DocDict(['id', 2, 'amount', 150.00, 'status', 'completed']).AsVariant,
+    DocDict(['id', 3, 'amount', 200.00, 'status', 'pending']).AsVariant
   ]);
 
   summary := TransformOrdersToSummary(orders);
@@ -263,9 +267,9 @@ var
   products, filtered: IDocList;
 begin
   products := DocList([
-    DocDict(['id', 1, 'name', 'Widget A', 'price', 50.00]),
-    DocDict(['id', 2, 'name', 'Widget B', 'price', 150.00]),
-    DocDict(['id', 3, 'name', 'Widget C', 'price', 250.00])
+    DocDict(['id', 1, 'name', 'Widget A', 'price', 50.00]).AsVariant,
+    DocDict(['id', 2, 'name', 'Widget B', 'price', 150.00]).AsVariant,
+    DocDict(['id', 3, 'name', 'Widget C', 'price', 250.00]).AsVariant
   ]);
 
   filtered := FilterAndMapProducts(products, 100, 300);
@@ -455,12 +459,12 @@ var
   products: IDocList;
   batchResult: TBatchInsertResult;
 begin
-  // Using native nested syntax with '{' '}' delimiters
+  // Create products with nested DocDict using .AsVariant
   products := DocList([
-    '{', 'name', 'Product A', 'price', 99.99, 'inStock', true, '}',
-    '{', 'name', '', 'price', 50.00, 'inStock', true, '}',           // Error: empty name
-    '{', 'name', 'Product C', 'price', -10.00, 'inStock', false, '}', // Error: negative price
-    '{', 'name', 'Product D', 'price', 150.00, 'inStock', true, '}'
+    DocDict(['name', 'Product A', 'price', 99.99, 'inStock', true]).AsVariant,
+    DocDict(['name', '', 'price', 50.00, 'inStock', true]).AsVariant,           // Error: empty name
+    DocDict(['name', 'Product C', 'price', -10.00, 'inStock', false]).AsVariant, // Error: negative price
+    DocDict(['name', 'Product D', 'price', 150.00, 'inStock', true]).AsVariant
   ]);
 
   batchResult := BatchInsertProducts(orm, products);

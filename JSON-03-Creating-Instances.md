@@ -60,7 +60,7 @@ begin
     42,
     true,
     3.14,
-    DocDict(['key', 'value'])  // Nested object
+    DocDict(['key', 'value']).AsVariant  // Nested object (requires .AsVariant)
   ]);
 end;
 ```
@@ -282,30 +282,27 @@ begin
     'name', 'Alice',
     'active', true,
     'price', 99.99,
-    'tags', DocList(['tag1', 'tag2'])  // Nested array
+    'tags', DocList(['tag1', 'tag2']).AsVariant  // Nested array (requires .AsVariant)
   ]);
 end;
 ```
 
-3. **Native nested syntax with delimiters:**
+3. **Nesting with AsVariant (Required):**
 
-mORMot supports a concise syntax for creating nested structures using `'{'...'}'` for objects and `'['...']'` for arrays:
+When nesting IDocDict or IDocList inside another, you **must** use `.AsVariant`:
 
 ```pascal
 var
   dict: IDocDict;
 begin
-  // Native nested object syntax
+  // ✅ CORRECT: Use .AsVariant for nested structures
   dict := DocDict([
     'name', 'John',
-    'address', '{',             // Start nested object
+    'address', DocDict([
       'city', 'Paris',
-      'zip', '75001',
-    '}',                        // End nested object
-    'tags', '[',                // Start nested array
-      'developer',
-      'pascal',
-    ']'                         // End nested array
+      'zip', '75001'
+    ]).AsVariant,
+    'tags', DocList(['developer', 'pascal']).AsVariant
   ]);
 
   WriteLn(dict.Json);
@@ -313,26 +310,84 @@ begin
 end;
 ```
 
-**Comparison - Native vs Function Call:**
+**Important:** The `'{' '}' '[' ']'` delimiter syntax does NOT work in DocDict/DocList. It only works in `JsonEncode()`:
+
 ```pascal
-// Method 1: Native delimiter syntax (concise)
-dict := DocDict([
+// ✅ JsonEncode supports delimiter syntax
+json := JsonEncode([
   'user', '{',
     'name', 'Alice',
     'roles', '[', 'admin', 'user', ']',
-  '}'
+  '}',
+  'id', 123
 ]);
+// Result: {"user":{"name":"Alice","roles":["admin","user"]},"id":123}
 
-// Method 2: Function call syntax (explicit)
+// ❌ DocDict does NOT support this - treats '{' as literal string!
+dict := DocDict([
+  'key1', '{',
+  'key2', 'value'
+]);
+// Result: {"key1":"{","key2":"value"} - NOT nested!
+```
+
+**For nested structures in DocDict, always use .AsVariant:**
+```pascal
+// ✅ CORRECT: Use .AsVariant for nesting
 dict := DocDict([
   'user', DocDict([
     'name', 'Alice',
     'roles', DocList(['admin', 'user']).AsVariant
   ]).AsVariant
 ]);
-
-// Both produce: {"user":{"name":"Alice","roles":["admin","user"]}}
+// Result: {"user":{"name":"Alice","roles":["admin","user"]}}
 ```
+
+### SOA Service Considerations
+
+**Important:** While `DocDict` and `DocList` are excellent for general JSON manipulation,
+**for SOA (Service-Oriented Architecture) interface-based services**, the recommended
+pattern is to return `RawJson` and use `JsonEncode()`:
+
+```pascal
+type
+  IOrderService = interface(IInvokable)
+    function GetOrder(id: Int64): RawJson;
+  end;
+
+// ✅ RECOMMENDED for SOA services
+function TOrderService.GetOrder(id: Int64): RawJson;
+begin
+  result := JsonEncode([
+    'id', id,
+    'status', 'completed',
+    'items', '[',
+      '{', 'sku', 'ABC123', 'qty', 2, '}',
+      '{', 'sku', 'XYZ789', 'qty', 1, '}',
+    ']'
+  ]);
+end;
+
+// ❌ NOT RECOMMENDED for SOA services
+function TOrderService.GetOrderAlt(id: Int64): RawJson;
+var
+  dict: IDocDict;
+begin
+  dict := DocDict(['id', id, 'status', 'completed']);
+  result := dict.Json;
+end;
+```
+
+**Why JsonEncode() for SOA:**
+- Direct string building is faster (no intermediate object allocation)
+- Native support for nested structure delimiters (`{`, `}`, `[`, `]`)
+- Better suited for high-throughput service methods
+- Avoids interface reference counting overhead in hot paths
+
+**Use IDocDict/IDocList when:**
+- Parsing incoming JSON
+- Complex data manipulation before serialization
+- Non-SOA contexts (configuration, logging, local processing)
 
 **Error Handling:**
 ```pascal

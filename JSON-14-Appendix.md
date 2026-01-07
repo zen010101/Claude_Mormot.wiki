@@ -610,9 +610,13 @@ end;
 |------|---------|
 | `mormot.core.variants` | IDocList, IDocDict, TDocVariant |
 | `mormot.core.json` | JSON parsing and serialization |
-| `mormot.core.rtti` | RTTI registration for records |
+| `mormot.core.rtti` | RTTI registration for records (see note below) |
 | `mormot.core.base` | Base types and utilities |
 | `mormot.orm.core` | ORM integration |
+
+> **FPC Stable / Older Delphi Note**: For `mormot.core.rtti`, `Rtti.RegisterType()` is **NOT enough**
+> for FPC stable or Delphi pre-2010. You must use `Rtti.RegisterFromText()` with manual field
+> description text. See [Chapter 8: RTTI Registration](JSON-08-Serialization#rtti-registration) for details.
 
 ### Key Source Files
 

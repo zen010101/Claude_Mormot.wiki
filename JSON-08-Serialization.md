@@ -108,25 +108,25 @@ end;
 
 ### Nested Structures
 
-Both `.Json` and `.ToJson()` handle nested structures correctly. Use the native `'{' '}' '[' ']'` delimiter syntax for concise creation:
+Both `.Json` and `.ToJson()` handle nested structures correctly. Use `.AsVariant` when nesting IDocDict/IDocList:
 
 ```pascal
 var
   list: IDocList;
   user: IDocDict;
 begin
-  // Native nested syntax (recommended)
+  // Nested structures with .AsVariant (required)
   user := DocDict([
     'id', 1,
     'name', 'Alice',
-    'tags', '[', 'admin', 'active', ']',
-    'settings', '{',
+    'tags', DocList(['admin', 'active']).AsVariant,
+    'settings', DocDict([
       'theme', 'dark',
-      'notifications', true,
-    '}'
+      'notifications', true
+    ]).AsVariant
   ]);
 
-  list := DocList(['{', 'user', user.AsVariant, '}']);
+  list := DocList([user.AsVariant]);
 
   WriteLn(list.ToJson(jsonHumanReadable));
 end;
@@ -391,15 +391,20 @@ type
 
 ### RTTI Registration
 
-> **Note**: Delphi 2010+ has **enhanced RTTI** that enables basic JSON serialization without explicit registration. For FPC, enhanced RTTI is only available in Trunk versions with `{$MODESWITCH ADVANCEDRECORDS}` and `{$RTTI EXPLICIT}` directives.
+> **Note**: Delphi 2010+ has **enhanced RTTI** that enables basic JSON serialization without explicit registration. For FPC, enhanced RTTI is only available in Trunk versions with `FPC_EXTRECORDRTTI` defined.
 >
-> `Rtti.RegisterType` is required for:
-> - FPC stable versions (no enhanced RTTI)
-> - Older Delphi versions (pre-2010)
-> - Text-based field configuration (custom field names, attributes)
-> - Complex serialization customization
+> **CRITICAL - Platform Requirements:**
+>
+> | Platform | Registration Method |
+> |----------|---------------------|
+> | Delphi 2010+ | `Rtti.RegisterType()` works |
+> | FPC Trunk (with `FPC_EXTRECORDRTTI`) | `Rtti.RegisterType()` works (requires `{$rtti explicit}`) |
+> | **FPC Stable** | `Rtti.RegisterType()` is **NOT enough** - use `Rtti.RegisterFromText()` |
+> | **Delphi pre-2010** | `Rtti.RegisterType()` is **NOT enough** - use `Rtti.RegisterFromText()` |
 
-Register record types at program startup using `Rtti.RegisterType`:
+#### Simple Registration (Delphi 2010+ / FPC Trunk)
+
+For modern compilers with enhanced RTTI:
 
 ```pascal
 uses
@@ -414,8 +419,99 @@ type
   end;
 
 initialization
-  // Register RTTI for JSON serialization
   Rtti.RegisterType(TypeInfo(TDevice));
+```
+
+#### FPC Stable / Older Delphi (REQUIRED)
+
+> **CRITICAL**: `Rtti.RegisterType()` is **NOT enough** for FPC stable or older Delphi!
+> You **MUST** use `Rtti.RegisterFromText()` with a manual field description text.
+
+```pascal
+{$IFNDEF FPC_EXTRECORDRTTI}
+const
+  // Manual field description: 'fieldname fieldtype fieldname fieldtype ...'
+  __TDevice = 'id RawUTF8 name RawUTF8 active boolean';
+{$ENDIF}
+
+initialization
+  {$IFDEF FPC_EXTRECORDRTTI}
+  Rtti.RegisterType(TypeInfo(TDevice));
+  {$ELSE}
+  Rtti.RegisterFromText(TypeInfo(TDevice), __TDevice);
+  {$ENDIF}
+```
+
+#### Nested Records in Text Description
+
+For nested records, use `{fieldname type}` syntax in the text description:
+
+```pascal
+type
+  TGitHubRepo = packed record
+    name: RawUtf8;
+    id: cardinal;
+    description: RawUtf8;
+    fork: boolean;
+    owner: record          // Nested record
+      login: RawUtf8;
+      id: cardinal;
+    end;
+  end;
+
+{$IFNDEF FPC_EXTRECORDRTTI}
+const
+  // Nested record uses {fieldname type} syntax
+  __TGitHubRepo = 'name RawUTF8 id cardinal description RawUTF8 ' +
+    'fork boolean owner{login RawUTF8 id cardinal}';
+{$ENDIF}
+
+initialization
+  {$IFNDEF FPC_EXTRECORDRTTI}
+  Rtti.RegisterFromText(TypeInfo(TGitHubRepo), __TGitHubRepo)
+    .Flags := [rcfReadIgnoreUnknownFields];  // Optional: ignore unknown fields
+  {$ENDIF}
+```
+
+#### Complete Cross-Platform Pattern
+
+```pascal
+unit MyRecordUnit;
+
+interface
+
+{$I mormot.defines.inc}
+
+uses
+  mormot.core.base,
+  mormot.core.rtti;
+
+{$ifdef FPC_EXTRECORDRTTI}
+  {$rtti explicit fields([vcPublic])}  // MANDATORY for FPC trunk extended RTTI
+{$endif FPC_EXTRECORDRTTI}
+
+type
+  TDevice = packed record
+    id: RawUtf8;
+    name: RawUtf8;
+    active: boolean;
+  end;
+
+implementation
+
+{$IFNDEF FPC_EXTRECORDRTTI}
+const
+  __TDevice = 'id RawUTF8 name RawUTF8 active boolean';
+{$ENDIF}
+
+initialization
+  {$IFDEF FPC_EXTRECORDRTTI}
+  Rtti.RegisterType(TypeInfo(TDevice));
+  {$ELSE}
+  Rtti.RegisterFromText(TypeInfo(TDevice), __TDevice);
+  {$ENDIF}
+
+end.
 ```
 
 ### Complete Example
@@ -656,6 +752,12 @@ begin
   SendHttpResponse(apiResponse);
 end;
 ```
+
+> **SOA Service Note:** The example above uses `IDocDict` for building responses,
+> which is suitable for general applications. However, for **interface-based SOA services**
+> (methods in `IInvokable` implementations), prefer returning `RawJson` with `JsonEncode()`
+> for better performance. See [Chapter 3: Creating Instances - SOA Service Considerations](JSON-03-Creating-Instances#soa-service-considerations)
+> for details.
 
 ### Example 2: Configuration File
 

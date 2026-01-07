@@ -1132,6 +1132,70 @@ elapsed := GetTickCount64 - start;
 WriteLn('Elapsed: ', elapsed, 'ms');
 ```
 
+---
+
+### Q16: Should I use IDocDict/IDocList in SOA service methods?
+
+**Answer**: **No, prefer RawJson with JsonEncode()** for SOA service interface methods.
+
+**Recommendation from mORMot author:**
+> "I would not use IDocDict/IDocList for generating JSON anyway for any SOA service.
+> But return a RawJson and use JsonEncode()."
+
+**Comparison:**
+
+| Approach                      | For SOA Services   | For Other Code         |
+|-------------------------------|--------------------|------------------------|
+| `RawJson` + `JsonEncode()`    | Recommended        | Good for simple JSON   |
+| `IDocDict`/`IDocList`         | Not recommended    | Recommended            |
+
+**Example - SOA Service Method:**
+
+```pascal
+type
+  IOrderService = interface(IInvokable)
+    function GetOrder(id: Int64): RawJson;
+  end;
+
+  TOrderService = class(TInterfacedObject, IOrderService)
+    function GetOrder(id: Int64): RawJson;
+  end;
+
+function TOrderService.GetOrder(id: Int64): RawJson;
+begin
+  // CORRECT: Use JsonEncode for SOA
+  result := JsonEncode([
+    'id', id,
+    'status', 'completed',
+    'items', '[',
+      '{', 'sku', 'ABC123', 'qty', 2, '}',
+      '{', 'sku', 'XYZ789', 'qty', 1, '}',
+    ']'
+  ]);
+end;
+```
+
+**When IDocDict IS appropriate:**
+
+```pascal
+// Parsing incoming service parameters - this is fine
+function TOrderService.UpdateOrder(const orderJson: RawJson): boolean;
+var
+  order: IDocDict;
+begin
+  order := DocDict(orderJson);  // Parsing is appropriate
+  // Process order...
+end;
+```
+
+**Key Points:**
+- SOA methods should return `RawJson`, not build with `IDocDict`
+- `JsonEncode()` is faster for direct JSON generation
+- Use `IDocDict/IDocList` for parsing, not serialization in services
+- `JsonEncode()` supports nested structure delimiters (`{`, `}`, `[`, `]`)
+
+See [Chapter 3: SOA Service Considerations](JSON-03-Creating-Instances#soa-service-considerations) for more details.
+
 ## Navigation
 
 - **Previous**: [Chapter 12: Practical Examples](JSON-12-Examples)
@@ -1144,5 +1208,5 @@ WriteLn('Elapsed: ', elapsed, 'ms');
 - **Chapter**: 13 of 14
 - **Last Updated**: 2025-12-24
 - **Applies to**: mORMot 2.3+ (version 2.3.13284)
-- **Questions Answered**: 15 common developer questions
+- **Questions Answered**: 16 common developer questions
 - **Topics**: Interface selection, ORM, performance, memory, errors, migration
