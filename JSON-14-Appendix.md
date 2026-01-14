@@ -757,8 +757,8 @@ This wiki is maintained as part of the mORMot 2 project.
 
 **Document Information**
 - **Chapter**: 14 of 14 (Final)
-- **Last Updated**: 2025-12-24
-- **Applies to**: mORMot 2.3+ (version 2.3.13284)
+- **Last Updated**: 2025-01-14
+- **Applies to**: mORMot 2.4+ (version 2.4.13376)
 - **Document Version**: 1.0
 - **Total Pages**: 14 chapters
 - **Word Count**: ~50,000 words

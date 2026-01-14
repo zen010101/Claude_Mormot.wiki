@@ -287,15 +287,27 @@ begin
 end;
 ```
 
-3. **Nesting with AsVariant (Required):**
+3. **Nesting Nested Structures (Multiple Approaches):**
 
-When nesting IDocDict or IDocList inside another, you **must** use `.AsVariant`:
+mORMot 2.4+ provides three ways to create nested structures in DocDict/DocList:
 
 ```pascal
 var
   dict: IDocDict;
+  innerDict: IDocDict;
+  innerList: IDocList;
 begin
-  // ✅ CORRECT: Use .AsVariant for nested structures
+  // ✅ Approach 1: Delimiter syntax (NEW in mORMot 2.4!)
+  dict := DocDict([
+    'user', '{',
+      'name', 'Alice',
+      'roles', '[', 'admin', 'user', ']',
+    '}',
+    'id', 123
+  ]);
+  // Result: {"user":{"name":"Alice","roles":["admin","user"]},"id":123}
+
+  // ✅ Approach 2: Using .AsVariant (works in all versions)
   dict := DocDict([
     'name', 'John',
     'address', DocDict([
@@ -304,44 +316,29 @@ begin
     ]).AsVariant,
     'tags', DocList(['developer', 'pascal']).AsVariant
   ]);
+  // Result: {"name":"John","address":{"city":"Paris","zip":"75001"},"tags":["developer","pascal"]}
 
-  WriteLn(dict.Json);
-  // {"name":"John","address":{"city":"Paris","zip":"75001"},"tags":["developer","pascal"]}
+  // ✅ Approach 3: Direct IDocDict/IDocList parameters (NEW in mORMot 2.4!)
+  innerDict := DocDict(['name', 'Alice']);
+  innerList := DocList(['admin', 'user']);
+  dict := DocDict([
+    'user', innerDict,   // No need for .AsVariant!
+    'roles', innerList,  // IDocList also works directly!
+    'id', 123
+  ]);
+  // Result: {"user":{"name":"Alice"},"roles":["admin","user"],"id":123}
 end;
 ```
 
-**Important:** The `'{' '}' '[' ']'` delimiter syntax does NOT work in DocDict/DocList. It only works in `JsonEncode()`:
+**Comparison of Approaches:**
 
-```pascal
-// ✅ JsonEncode supports delimiter syntax
-json := JsonEncode([
-  'user', '{',
-    'name', 'Alice',
-    'roles', '[', 'admin', 'user', ']',
-  '}',
-  'id', 123
-]);
-// Result: {"user":{"name":"Alice","roles":["admin","user"]},"id":123}
+| Approach | mORMot Version | Pros | Cons |
+|----------|----------------|------|------|
+| Delimiter syntax `'{' '}'` | 2.4+ | Concise, similar to JsonEncode | Only works in 2.4+ |
+| `.AsVariant` | All versions | Compatible with older versions | More verbose |
+| Direct interface | 2.4+ | Clean, type-safe | Only works in 2.4+ |
 
-// ❌ DocDict does NOT support this - treats '{' as literal string!
-dict := DocDict([
-  'key1', '{',
-  'key2', 'value'
-]);
-// Result: {"key1":"{","key2":"value"} - NOT nested!
-```
-
-**For nested structures in DocDict, always use .AsVariant:**
-```pascal
-// ✅ CORRECT: Use .AsVariant for nesting
-dict := DocDict([
-  'user', DocDict([
-    'name', 'Alice',
-    'roles', DocList(['admin', 'user']).AsVariant
-  ]).AsVariant
-]);
-// Result: {"user":{"name":"Alice","roles":["admin","user"]}}
-```
+**Note:** JsonEncode() also supports delimiter syntax and is recommended for SOA services due to its direct string building (no intermediate object allocation).
 
 ### SOA Service Considerations
 
@@ -903,7 +900,7 @@ prices := DocList(priceJson, mFastFloat);
 
 **Document Information**
 - **Chapter**: 3 of 14
-- **Last Updated**: 2025-12-24
-- **Applies to**: mORMot 2.3+ (version 2.3.13284)
+- **Last Updated**: 2025-01-14
+- **Applies to**: mORMot 2.4+ (version 2.4.13376)
 - **Related Units**: `mormot.core.variants`
 - **Source Location**: `src/core/mormot.core.variants.pas`

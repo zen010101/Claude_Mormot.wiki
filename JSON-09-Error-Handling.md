@@ -883,7 +883,7 @@ list := DocList(jsonString);
 
 **Document Information**
 - **Chapter**: 9 of 14
-- **Last Updated**: 2025-12-24
-- **Applies to**: mORMot 2.3+ (version 2.3.13284)
+- **Last Updated**: 2025-01-14
+- **Applies to**: mORMot 2.4+ (version 2.4.13376)
 - **Related Units**: `mormot.core.variants`
 - **Error Philosophy**: Silent failure, explicit checking required

@@ -874,7 +874,7 @@ for dict in dicts do
 
 **Document Information**
 - **Chapter**: 6 of 14
-- **Last Updated**: 2025-12-24
-- **Applies to**: mORMot 2.3+ (version 2.3.13284)
+- **Last Updated**: 2025-01-14
+- **Applies to**: mORMot 2.4+ (version 2.4.13376)
 - **Related Units**: `mormot.core.variants`
 - **Type Definition**: `IDocDicts = array of IDocDict`

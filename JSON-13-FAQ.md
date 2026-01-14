@@ -1196,6 +1196,73 @@ end;
 
 See [Chapter 3: SOA Service Considerations](JSON-03-Creating-Instances#soa-service-considerations) for more details.
 
+---
+
+### Q17: Can I use '{' '}' '[' ']' delimiters in DocDict/DocList?
+
+**Answer**: **Yes, since mORMot 2.4!** The delimiter syntax now works in both `DocDict()` and `DocList()` factory functions, not just `JsonEncode()`.
+
+**What Changed:**
+
+| Version     | JsonEncode()       | DocDict()/DocList() |
+|-------------|--------------------|---------------------|
+| mORMot 2.3  | Supported          | NOT supported       |
+| mORMot 2.4+ | Supported          | Supported           |
+
+**Example - Nested Objects with Delimiters:**
+
+```pascal
+// mORMot 2.4+: All three approaches work
+var
+  dict: IDocDict;
+begin
+  // Approach 1: Delimiter syntax (NEW in 2.4 for DocDict)
+  dict := DocDict([
+    'user', '{',
+      'name', 'John',
+      'age', 30,
+    '}',
+    'roles', '[',
+      'admin',
+      'user',
+    ']'
+  ]);
+
+  // Approach 2: Using .AsVariant
+  dict := DocDict([
+    'user', DocDict(['name', 'John', 'age', 30]).AsVariant,
+    'roles', DocList(['admin', 'user']).AsVariant
+  ]);
+
+  // Approach 3: Direct IDocDict/IDocList parameters (also works in 2.4)
+  dict := DocDict([
+    'user', DocDict(['name', 'John', 'age', 30]),
+    'roles', DocList(['admin', 'user'])
+  ]);
+end;
+```
+
+**Result (all approaches):**
+```json
+{"user":{"name":"John","age":30},"roles":["admin","user"]}
+```
+
+**Key Points:**
+- Delimiter syntax uses `'{'`, `'}'`, `'['`, `']'` as **separate string elements**
+- Works for nested objects and arrays at any depth
+- Equivalent functionality to `JsonEncode()` delimiters
+- All three approaches produce identical JSON output
+
+**When to Use Each Approach:**
+
+| Approach           | Best For                                      |
+|--------------------|-----------------------------------------------|
+| Delimiter syntax   | Inline nested structure definition            |
+| `.AsVariant`       | Reusing pre-built IDocDict/IDocList instances |
+| Direct parameters  | Clean code when you have interface references |
+
+See [Chapter 3: Creating Nested Structures](JSON-03-Creating-Instances#creating-nested-structures) for detailed examples.
+
 ## Navigation
 
 - **Previous**: [Chapter 12: Practical Examples](JSON-12-Examples)
@@ -1206,7 +1273,7 @@ See [Chapter 3: SOA Service Considerations](JSON-03-Creating-Instances#soa-servi
 
 **Document Information**
 - **Chapter**: 13 of 14
-- **Last Updated**: 2025-12-24
-- **Applies to**: mORMot 2.3+ (version 2.3.13284)
-- **Questions Answered**: 16 common developer questions
+- **Last Updated**: 2025-01-14
+- **Applies to**: mORMot 2.4+ (version 2.4.13376)
+- **Questions Answered**: 17 common developer questions
 - **Topics**: Interface selection, ORM, performance, memory, errors, migration

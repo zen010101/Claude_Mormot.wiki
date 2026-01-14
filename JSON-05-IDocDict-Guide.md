@@ -984,7 +984,7 @@ server.U['host'] := 'localhost';
 
 **Document Information**
 - **Chapter**: 5 of 14
-- **Last Updated**: 2025-12-24
-- **Applies to**: mORMot 2.3+ (version 2.3.13284)
+- **Last Updated**: 2025-01-14
+- **Applies to**: mORMot 2.4+ (version 2.4.13376)
 - **Related Units**: `mormot.core.variants`
 - **Source Location**: `src/core/mormot.core.variants.pas` lines 3463-3648
